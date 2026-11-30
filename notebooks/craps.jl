@@ -10,25 +10,6 @@ using Casino
 
 #%% code id=45bbef
 using WGLMakie
-joueur1=CrapsGamer(100,20)
-#les boutons ne sont pas encore interractifs
-#figC=Figure()
-#figC = Figure(size = (1000, 600))
-#btn1 = Makie.Button(figC[1,1], label="pass line", tellwidth=false)
-#btn2 = Makie.Button(figC[2,1], label="don't pass", tellwidth=false)
-#ici faudra un moyen de donner le pari (entre 1 et 6 sur un lancer de des)
-#btn3= Makie.Button(figC[3,1], label="prop", tellwidth=false)
-#btn4= Makie.Button(figC[4,1],label="come", tellwidth=false)
-#btn5= Makie.Button(figC[5,1], label="don't come", tellwidth=false)
-
-#%% code id=dad4d9
-#gestion bouton pass line
-#ne fonctionne pas encore 
-#if (btn1.clicks==true) then
- #   passline(a,joueur1)
-  #  #pour voir le solde et la mise
-   # test1=Label(figC[6,1], joueur1)
-#end
 
 #%% code id=7ff7f3
 function lancer_interface_craps(solde_depart=100.0)
@@ -106,19 +87,35 @@ function lancer_interface_craps(solde_depart=100.0)
     end
 
     on(btnd.clicks) do _
-        a=sumdes
-        obs_message[]="res dés= $(a)"
+        craps=CrapsGame()
+        sumd=rand(craps)
+        obs_message[]="res dés= $(sumd)"
     end
-    
-    on(btn1.clicks) do _
+
+    #MON PASS LINE
+    #on(btn1.clicks) do _
         #pass line 
-        if btnd.clicks>0
-            passline(a,joueur)
-            obs_message[]="pass line fait $(a), $(joueur)"
-        else
-            obs_message="Vous n'avez pas lacé les dés"
-        end
+        #if (count(btnd.clicks)>0)
+    #obs_message[]="pass line pas fait"
+     #   passline(craps,joueur)
+     #obs_message[]="pass line fait"   
+        #else
+        #obs_message="Vous n'avez pas lancé les dés"
+        #end
+    #end
+    
+    #TEST
+    on(btn1.clicks) do _
+    println("clic reçu")
+    try
+        craps=CrapsGame()
+        joueur, mise, res= passline(craps, joueur)
+        obs_message[] = "pass line fait $(joueur)"
+    catch e
+        showerror(stdout, e, catch_backtrace())
+        obs_message[] = "erreur : $(sprint(showerror, e))"
     end
+end
 
     on(btn2.clicks) do _
         #dont pass
