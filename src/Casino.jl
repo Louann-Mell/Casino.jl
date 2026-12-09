@@ -18,7 +18,7 @@ include("yams.jl")
 
 # Roulette
 export RouletteGamer, RouletteGame,  RouletteResult 
-export Pari, bet!
+export Pari, BetType, bet!
 export RougeBet, NumeroBet, NoirBet, PairBet, ImpairBet, ManqueBet, PasseBet
 export parite, manque_passe, couleur
 export verifier_pari, prelever_mise, pari_gagnant
