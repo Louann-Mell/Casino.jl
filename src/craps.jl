@@ -24,55 +24,115 @@ end
 #return b
 #end
 
+function point( craps::CrapsGame, gamer::AbstractGamer, point::Int)
+    b=rand(craps)
+    while (b!=7) && (b!=point)
+        b=rand(craps)
+    end
+    if(b=point) 
+        return (gamer.bet, "gagné au point")
+    else
+        return (gamer.bet, "perdu au point")
+    end
+end
+
+#voir comment le res est traté (si on aditionne les gains des pass line et des come...)
+function come(craps::CrapsGame, gamer:: AbstractGamer) 
+    #1er lancer du come bet
+comepoint=0
+passdone=false
+comedone=false
+b=rand(craps)
+res="null"
+    if(b==7) || (b==11)
+        #gamer.capital=gamer.capital+gamer.bet
+        gain=gamer.bet
+        res="gagné sur come bet"
+        comedone=true
+
+        elseif (a==2)|| (a==3)||(a==12)
+        #preds la mise
+        #gamer.capital=gamer.capital-gamer.bet
+        gain = -gamer.bet
+        res="perdu sur come bet"
+        comedone=true
+    else
+        #jeu sur le point
+        comepoint=b
+    end
+    if (b==point)
+        gain= gamer.bet
+        res="gagné au pass line"
+        passdone=true
+    elseif (b==7)
+        gain= -gamer.bet
+        res="perdu au pass line"
+        passdone=true
+    end
+
+    while !(passdone &&comedone)
+       b=rand(craps)
+       if (!passdone)
+            if(b==point)
+                gain =gamer.bet
+                res="pass line gagné au point"
+                passdone=true
+            elseif(b==7)
+                gain= -gamer.bet
+                res="pass line perdu au point"
+                passdone=true
+            end
+        if(!comepass)
+            if(b==comepoint)
+                gain= gamer.bet
+                res="gagné au point sur come bet"
+                comedone=true
+            elseif(b==7)
+                gain= -gamer.bet
+                res="perdu au point sur come bet"
+                comedone=true
+            end
+        end
+    end
+    return gain, res
+end
+end
+
+
 #a prends le 1er lancer de des
 #b prends tous les lancers sur le point
 #pari le plus general du craps (facile de gagner)
 function passline(craps::CrapsGame, gamer:: AbstractGamer,opt::Int)
 a=rand(craps)
 res="null"
+gain=0
 if(a==7) || (a==11)
-    #gagné
-    #ResultatCraps.sumd=a
-    gamer.capital = gamer.capital + gamer.bet #puisqu'on a pas enlevé la mise avant
+    #gamer.capital = gamer.capital + gamer.bet #puisqu'on a pas enlevé la mise avant
     gain=gamer.bet
     res="gagné"
 elseif (a==2)|| (a==3)||(a==12)
-    #perdu
-    gamer.capital= gamer.capital - gamer.bet
-    gain=-gamer.bet
+    #gamer.capital= gamer.capital - gamer.bet
+    gain= -gamer.bet
     res="perdu"
 else
     #jeu sur le point
-    res="neutre"  #sans ca la fonction beugue
-    point=a
-    if(opt=1)
-        #come()
-    elseif (opt=2) 
-        #dontcome()
+
+    res="neutre"  
+    point = a
+    if(opt==1)
+        gain, res = come(craps, gamer, point)
+    elseif (opt==2) 
+        gain ,res = dontcome(craps, gamer, point)
     else 
-
-    b=rand(craps)
-    while (b!=7) & (b!=point)
-       b=rand(craps)
+        gain, res = point(craps, gamer, point)
     end
-        if(b==point)
-        res="gagne au point"
-        gamer.capital=gamer.capital+gamer.bet
-        gain=gamer.bet
-        #gagné  #joueur reprends sa mise donc pas de changement de capital 
-        else 
-        #perdu 7 qui prend
-        gamer.capital=gamer.capital-gamer.bet
-        gain=-gamer.bet
-        res="perdu"
-        end
     end
-end
-resultatc=ResultatCraps(gain, a, res)
-return gamer, resultatc
+    gamer.capital += gain
+    return gamer, gain,a, res
 end
 
-#même fonctionnement que passLine en inversé
+#A REFAIRE COMME PASS LINE
+#même fonctionnement que passLine en inversé 
 function dontpass(craps::CrapsGame, gamer:: AbstractGamer)  #pari don't pass
 a=rand(craps)
 res="null"
@@ -134,45 +194,6 @@ else
     res="perdu"
 end
 resultatc=ResultatCraps(gain, x, res)
-return gamer, resultatc
-end
-
-#comme passline mais a placer n'importe quand
-function come(craps::CrapsGame, gamer:: AbstractGamer) 
-a=rand(craps)
-res="null"
-if(a==7) || (a==11)
-    #ResultatCraps.sumd=a
-    gamer.capital=gamer.capital+gamer.bet
-    gain=gamer.bet
-    res="gagné"
-elseif (a==2)|| (a==3)||(a==12)
-    #preds la mise
-    gamer.capital=gamer.capital-gamer.bet
-     gain=-gamer.bet
-    res="perdu"
-else
-    #jeu sur le point
-    b=rand(craps)
-    while (b!=7) & (b!=a)
-       b=rand(craps)
-    end
-        if(b==a)
-        #gagne ta mise
-        gamer.capital=gamer.capital+gamer.bet
-        gain=gamer.bet
-        res="gagné"
-        elseif (b==7)
-        #perdu
-        gamer.capital=gamer.capital-gamer.bet
-         gain=-gamer.bet
-        res="perdu"
-        else 
-        #relance
-        end
-   #ResultatCraps.sumd
-end
-resultatc=ResultatCraps(gain, a, res)
 return gamer, resultatc
 end
 
