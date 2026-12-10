@@ -39,6 +39,7 @@ export prop
 export dontcome
 export come
 export fig
+export point
 
 include("craps.jl")
 

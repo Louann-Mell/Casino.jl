@@ -5,7 +5,7 @@ craps=CrapsGame()
 #sumd=rand(craps)  #come out lancer (1er de la manche)
 
 joueur1=CrapsGamer(100,20)
-joueur1, res = passline(craps,joueur1,4)
+joueur1, res = passline(craps,joueur1,1)
 
 #ResultatCraps()
 joueur1, res= dontpass(craps,joueur1)
