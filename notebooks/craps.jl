@@ -109,8 +109,8 @@ function lancer_interface_craps(solde_depart=100.0)
     println("clic reçu")
     try
         craps=CrapsGame()
-        joueur, mise, res= passline(craps, joueur)
-        obs_message[] = "pass line fait $(joueur)"
+        joueur, res= passline(craps, joueur)
+        obs_message[] = "jouer check: $(joueur) resultat : $(res)"
     catch e
         showerror(stdout, e, catch_backtrace())
         obs_message[] = "erreur : $(sprint(showerror, e))"
