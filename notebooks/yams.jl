@@ -56,7 +56,6 @@ function lancer_interface_yams(solde_depart=100.0)
     Makie.Label(panneau_gauche[8, 1:3], @lift("Dés : $(join($(obs_dernier_lance), " - "))"), fontsize = 18)
     Makie.Label(panneau_gauche[9, 1:3], obs_message, fontsize = 16, color = :purple)
 
-
     # ==========================================
     # --- COLONNE DROITE : GRAPHIQUE 
     # ==========================================
@@ -66,7 +65,6 @@ function lancer_interface_yams(solde_depart=100.0)
               ylabel = "Solde (€)")
     
     lines!(ax, obs_historique, color = :blue, linewidth = 2)
-
 
     # ==========================================
     # --- LOGIQUE INTERACTIVE (Callbacks)
@@ -80,9 +78,8 @@ function lancer_interface_yams(solde_depart=100.0)
             obs_message[] = "Figure : $(resultat.combinaison) | Gain : $(resultat.gain) €"
             obs_solde[] = joueur.solde
             
-            # Mise à jour du graphique avec notify
             push!(obs_historique[], joueur.solde)
-            notify(obs_historique) # <-- INDISPENSABLE
+            notify(obs_historique)
             autolimits!(ax)
         else
             obs_message[] = "❌ Solde insuffisant pour miser $(mise) € !"
@@ -91,30 +88,41 @@ function lancer_interface_yams(solde_depart=100.0)
 
     on(btn_jouer_n.clicks) do _
         try
-            # 1. Conversion stricte pour s'adapter à la signature `nb::Int` et `mise::Real`
             mise = Float64(slider_mise.value[])
             n = Int(slider_n.value[])
 
-            # 2. Appel de ta fonction
-            historique_sim = rand(joueur, n, mise)
+            nouveaux_soldes = Float64[]
+            meilleur_jeu = nothing
 
-            if length(historique_sim) > 1
+            for _ in 1:n
+                if joueur.solde < mise
+                    break
+                end
+                res = jouerYams(joueur, mise)
+                push!(nouveaux_soldes, joueur.solde)
+
+                # On garde le meilleur lancer (gain le plus élevé, puis somme des dés)
+                if isnothing(meilleur_jeu) ||
+                   (res.gain > meilleur_jeu.gain) ||
+                   (res.gain == meilleur_jeu.gain && sum(res.des) > sum(meilleur_jeu.des))
+                    meilleur_jeu = res
+                end
+            end
+
+            if !isempty(nouveaux_soldes)
                 obs_solde[] = joueur.solde
-                obs_message[] = "Simulation de $(length(historique_sim)-1) parties terminée."
-                obs_dernier_lance[] = [0,0,0,0,0] # On cache les dés
+                obs_dernier_lance[] = meilleur_jeu.des
+                obs_message[] = "Simul ($(length(nouveaux_soldes)) parties) | Meilleur : $(meilleur_jeu.combinaison) ($(meilleur_jeu.gain) €)"
 
-                # 3. Mise à jour du graphique
-                append!(obs_historique[], historique_sim[2:end])
+                append!(obs_historique[], nouveaux_soldes)
                 notify(obs_historique)
                 autolimits!(ax)
             else
                 obs_message[] = "❌ Solde insuffisant pour lancer la simulation !"
             end
         catch e
-            # 4. Si une erreur survient (MethodError, faute de frappe, etc.), 
-            # elle s'affichera directement en texte violet dans ton interface !
             obs_message[] = "Erreur : $(e)"
-            println("Erreur de simulation: ", e) # Pour l'avoir aussi dans la console
+            println("Erreur de simulation: ", e)
         end
     end
 
@@ -124,7 +132,7 @@ function lancer_interface_yams(solde_depart=100.0)
 
         obs_solde[] = solde_depart
         obs_historique[] = [solde_depart]
-        obs_dernier_lance[] = [0,0,0,0,0]
+        obs_dernier_lance[] = [0, 0, 0, 0, 0]
         obs_message[] = "Prêt à lancer les dés !"
         autolimits!(ax)
     end
@@ -137,13 +145,6 @@ WGLMakie.activate!()
 fig = lancer_interface_yams(100.0)
 display(fig)
 
-#%% code id=ea3919
-Noé = YamsGamer("Noé", 1000.0, 0)
-
-# Simulation de 100 parties
-historique = rand(Noé, 100, 10.0)
-
 # ╔═╡ Slate.config · per-notebook settings (Settings panel)
 #   docid = 349d6240-7636-4e8e-bb5f-f2e82b54fc8a
-#   format = 2
 # ╚═╡
