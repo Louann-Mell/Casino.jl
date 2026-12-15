@@ -645,10 +645,10 @@ function accueil_roulette()
 end
 
 #%% code id=363994
-WGLMakie.activate!()
-fig_accueil = accueil_roulette()
+# WGLMakie.activate!()
+# fig_accueil = accueil_roulette()
 
-display(fig_accueil)
+# display(fig_accueil)
 
 # ╔═╡ Slate.config · per-notebook settings (Settings panel)
 #   docid = 84a3b5e3-bc03-4bd5-a1f0-a552ef277c59
