@@ -18,10 +18,8 @@ couleurs_roue = [
     for n in numeros_roue
 ]
 
-#%% code id=0f2c84
-# ==========================================
+##%% code id=0f2c84
 # PALETTE DE COULEURS
-# ==========================================
 
 const FOND = "#101D16"
 const DORE = "#D9B66D"
@@ -31,9 +29,7 @@ const VERT = "#254D37"
 const BOIS = "#503220"
 
 
-# ==========================================
 # 1. DESSIN DE LA ROUE
-# ==========================================
 
 function dessiner_roue!(ax)
 
@@ -143,9 +139,7 @@ function dessiner_roue!(ax)
 end
 
 
-# ==========================================
 # 2. TABLE DE JEU
-# ==========================================
 
 function table_roulette!(fig, capital_initial::Real = 0.0)
 
@@ -166,9 +160,8 @@ function table_roulette!(fig, capital_initial::Real = 0.0)
     obs_historique = Observable([joueur.capital])
     obs_bille = Observable(Point2f[])
 
-    # ======================================
+
     # TITRE
-    # ======================================
 
     Makie.Label(
         fig[1, 1:2],
@@ -214,9 +207,8 @@ function table_roulette!(fig, capital_initial::Real = 0.0)
         obs_message[] = "Partie commencée ! Choisissez votre pari."
     end
 
-    # ======================================
+    
     # PANNEAU GAUCHE
-    # ======================================
 
     gauche = fig[3, 1] = GridLayout()
 
@@ -260,9 +252,7 @@ function table_roulette!(fig, capital_initial::Real = 0.0)
         color = DORE
     )
 
-    # ======================================
     # PANNEAU DROIT
-    # ======================================
 
     droite = fig[3, 2] = GridLayout()
 
@@ -310,9 +300,7 @@ function table_roulette!(fig, capital_initial::Real = 0.0)
         halign = :left
     )
 
-    # ======================================
     # BOUTONS DE PARIS
-    # ======================================
 
     btn_rouge = Makie.Button(
         droite[6, 1],
@@ -422,9 +410,8 @@ function table_roulette!(fig, capital_initial::Real = 0.0)
         color = obs_couleur_message
     )
 
-    # ======================================
+
     # SELECTION DES PARIS
-    # ======================================
 
     boutons_paris = [
         (btn_rouge, Casino.RougeBet, "Rouge", ROUGE),
@@ -453,9 +440,8 @@ function table_roulette!(fig, capital_initial::Real = 0.0)
         end
     end
 
-    # ======================================
+
     # LANCEMENT DE LA ROULETTE
-    # ======================================
 
     on(btn_lancer.clicks) do _
 
@@ -587,9 +573,8 @@ function table_roulette!(fig, capital_initial::Real = 0.0)
         end
     end
 
-    # ======================================
+
     # GRAPHIQUE DE L'EVOLUTION DU CAPITAL
-    # ======================================
 
     ax_capital = Axis(
         fig[4, 1:2],
@@ -629,9 +614,9 @@ function table_roulette!(fig, capital_initial::Real = 0.0)
     on(actualiser_axes, obs_historique)
     actualiser_axes(obs_historique[])
 
-    # ======================================
+
+
     # DIMENSIONS ET ESPACEMENTS
-    # ======================================
 
     colsize!(fig.layout, 1, Relative(0.5))
     colsize!(fig.layout, 2, Relative(0.5))
@@ -650,9 +635,8 @@ function table_roulette!(fig, capital_initial::Real = 0.0)
 end
 
 
-# ==========================================
+
 # 3. ECRAN DE DEMARRAGE
-# ==========================================
 
 function accueil_roulette()
     fig = Figure(size = (1200, 1200), backgroundcolor = FOND, figure_padding = 30)

@@ -142,8 +142,8 @@ end
 
 #%% code id=b814c5
 WGLMakie.activate!()
-fig = lancer_interface_yams(100.0)
-display(fig)
+figY = lancer_interface_yams(100.0)
+display(figY)
 
 # ╔═╡ Slate.config · per-notebook settings (Settings panel)
 #   docid = 349d6240-7636-4e8e-bb5f-f2e82b54fc8a
